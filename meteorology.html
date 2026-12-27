@@ -38,7 +38,6 @@
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
-  /* CRT scanline overlay */
   body::after {
     content: '';
     position: fixed;
@@ -1137,10 +1136,10 @@
       </div>
 
       <div class="topbar-right">
-        <span class="live-pill">
+        <button class="live-pill" id="livePill" type="button" aria-pressed="true" title="Pause live stream">
           <span class="live-dot"></span>
           <span>LIVE FEED</span>
-        </span>
+        </button>
         <select class="range-select" id="rangeSelect" aria-label="Range">
           <option value="7d">7 DAYS</option>
           <option value="30d" selected>30 DAYS</option>
@@ -1463,6 +1462,7 @@
     activities: [],
     activityFilter: 'all',
     charts: {},
+    live: false,
   };
 
   const RANGE_LABELS = {
@@ -1746,7 +1746,7 @@
   /* ============================================================
      KPI CARDS (weather-focused)
      ============================================================ */
-  function renderWeatherKpis() {
+  function renderWeatherKpis(live) {
     const w = state.weather;
     if (!w) return;
     const s = w.series;
@@ -1764,9 +1764,11 @@
 
     $('#overviewKpis').innerHTML = kpis.map((k, i) => {
       const up = k.delta >= 0;
+      const cardCls = live ? 'kpi-card no-anim' : 'kpi-card';
+      const cardStyle = live ? '' : ` style="animation-delay:${i * 0.06}s"`;
       return `
         <div class="col-3">
-          <div class="kpi-card" style="animation-delay:${i * 0.06}s">
+          <div class="${cardCls}"${cardStyle}>
             <div class="kpi-top">
               <span class="kpi-label">${k.label}</span>
               <div class="kpi-icon ${k.color}"><i class="fas ${k.icon}"></i></div>
@@ -1801,6 +1803,8 @@
     grad.addColorStop(0, 'rgba(255, 204, 0, 0.25)');
     grad.addColorStop(1, 'rgba(255, 204, 0, 0.02)');
 
+    const lastPointRadius = (ctx) => (ctx.dataIndex === ctx.dataset.data.length - 1 ? 3.5 : 0);
+
     state.charts.temp = new Chart(ctx, {
       type: 'line',
       data: {
@@ -1814,7 +1818,7 @@
             borderWidth: 2,
             fill: true,
             tension: 0.38,
-            pointRadius: 0,
+            pointRadius: lastPointRadius,
             pointHoverRadius: 5,
             pointHoverBackgroundColor: '#ffcc00',
             pointHoverBorderColor: '#010603',
@@ -1829,7 +1833,7 @@
             borderDash: [4, 3],
             fill: false,
             tension: 0.38,
-            pointRadius: 0,
+            pointRadius: lastPointRadius,
             pointHoverRadius: 5,
             pointHoverBackgroundColor: '#00d4ff',
             pointHoverBorderColor: '#010603',
@@ -1910,7 +1914,7 @@
           borderWidth: 1.8,
           fill: true,
           tension: 0.4,
-          pointRadius: 0,
+          pointRadius: (ctx) => (ctx.dataIndex === ctx.dataset.data.length - 1 ? 3 : 0),
           pointHoverRadius: 4,
         }],
       },
@@ -1952,7 +1956,7 @@
           borderWidth: 2,
           fill: true,
           tension: 0.38,
-          pointRadius: 0,
+          pointRadius: (ctx) => (ctx.dataIndex === ctx.dataset.data.length - 1 ? 3.5 : 0),
           pointHoverRadius: 5,
         }],
       },
@@ -2045,7 +2049,7 @@
           borderWidth: 2,
           fill: true,
           tension: 0.4,
-          pointRadius: 0,
+          pointRadius: (ctx) => (ctx.dataIndex === ctx.dataset.data.length - 1 ? 3.5 : 0),
           pointHoverRadius: 5,
         }],
       },
@@ -2142,7 +2146,7 @@
           borderWidth: 2,
           fill: true,
           tension: 0.4,
-          pointRadius: 0,
+          pointRadius: (ctx) => (ctx.dataIndex === ctx.dataset.data.length - 1 ? 3.5 : 0),
           pointHoverRadius: 5,
         }],
       },
@@ -2364,11 +2368,9 @@
   }
 
   function renderAnalytics() {
-    // Destroy existing analytics charts
     ['wind', 'precip', 'pressure', 'windDir', 'humidity'].forEach(k => {
       if (state.charts[k]) { try { state.charts[k].destroy(); } catch (e) {} delete state.charts[k]; }
     });
-    // Rebuild
     requestAnimationFrame(() => {
       buildWindChart();
       buildPrecipChart();
@@ -2465,13 +2467,243 @@
   });
 
   /* ============================================================
+     PANEL FULLSCREEN + LIVE STREAM
+     ============================================================ */
+  let pseudoFsPanel = null;
+  let liveTimer = null;
+  const LIVE_INTERVAL = 2600;
+
+  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+  function resizeAllCharts() {
+    Object.values(state.charts).forEach(c => {
+      try { c.resize(); } catch (e) {}
+    });
+  }
+
+  function syncFsButtons() {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    $$('.panel').forEach(p => {
+      const btn = p.querySelector('.panel-fs-btn');
+      if (!btn) return;
+      const active = (p === fsEl) || (p === pseudoFsPanel);
+      btn.classList.toggle('active', active);
+      btn.innerHTML = `<i class="fas fa-${active ? 'compress' : 'expand'}"></i>`;
+      btn.title = active ? 'Exit fullscreen' : 'Fullscreen';
+    });
+  }
+
+  function enterPseudoFs(panel) {
+    exitPseudoFs();
+    pseudoFsPanel = panel;
+    panel.classList.add('pseudo-fs');
+    document.body.style.overflow = 'hidden';
+    syncFsButtons();
+    setTimeout(resizeAllCharts, 80);
+  }
+
+  function exitPseudoFs() {
+    if (!pseudoFsPanel) return;
+    pseudoFsPanel.classList.remove('pseudo-fs');
+    pseudoFsPanel = null;
+    document.body.style.overflow = '';
+    syncFsButtons();
+    setTimeout(resizeAllCharts, 80);
+  }
+
+  function exitNativeFs() {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl) return;
+    const fn = document.exitFullscreen || document.webkitExitFullscreen;
+    if (fn) fn.call(document);
+  }
+
+  function togglePanelFullscreen(panel) {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+
+    // Toggle off pseudo-fullscreen
+    if (pseudoFsPanel === panel) { exitPseudoFs(); return; }
+    if (pseudoFsPanel) exitPseudoFs();
+
+    // Toggle off native fullscreen
+    if (fsEl === panel) { exitNativeFs(); return; }
+    if (fsEl) exitNativeFs();
+
+    const req = panel.requestFullscreen || panel.webkitRequestFullscreen;
+    if (req) {
+      try {
+        const p = req.call(panel);
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => enterPseudoFs(panel));
+        }
+      } catch (e) {
+        enterPseudoFs(panel);
+      }
+    } else {
+      enterPseudoFs(panel);
+    }
+
+    setTimeout(syncFsButtons, 60);
+    setTimeout(resizeAllCharts, 180);
+  }
+
+  function onFullscreenChange() {
+    syncFsButtons();
+    setTimeout(resizeAllCharts, 120);
+    setTimeout(resizeAllCharts, 420);
+  }
+
+  document.addEventListener('fullscreenchange', onFullscreenChange);
+  document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && pseudoFsPanel) exitPseudoFs();
+  });
+
+  function initPanelControls() {
+    $$('.panel').forEach(panel => {
+      const head = panel.querySelector('.panel-head');
+      if (!head || head.querySelector('.panel-fs-btn')) return;
+
+      const hint = head.querySelector('.hint');
+      const actions = document.createElement('div');
+      actions.className = 'panel-head-right';
+
+      if (hint) actions.appendChild(hint);
+
+      if (panel.querySelector('canvas')) {
+        const tag = document.createElement('span');
+        tag.className = 'live-tag';
+        tag.innerHTML = '<span class="live-tag-dot"></span>LIVE';
+        actions.appendChild(tag);
+      }
+
+      const btn = document.createElement('button');
+      btn.className = 'panel-fs-btn';
+      btn.type = 'button';
+      btn.title = 'Fullscreen';
+      btn.setAttribute('aria-label', 'Toggle fullscreen');
+      btn.innerHTML = '<i class="fas fa-expand"></i>';
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        togglePanelFullscreen(panel);
+      });
+      actions.appendChild(btn);
+
+      head.appendChild(actions);
+    });
+  }
+
+  /* ============================================================
+     LIVE STREAM
+     ============================================================ */
+  function refreshDynamicColors() {
+    const s = state.weather.series;
+    if (state.charts.precip) {
+      state.charts.precip.data.datasets[0].backgroundColor = s.precipitation.map(v =>
+        v === 0 ? 'rgba(47, 107, 69, 0.35)' : v > 4 ? '#ff3355' : '#00ff41'
+      );
+    }
+    if (state.charts.windDir) {
+      state.charts.windDir.data.datasets[0].backgroundColor = s.windDir.map(d => {
+        const hue = 200 + (d / 360) * 100;
+        return `hsla(${hue}, 90%, 55%, 0.75)`;
+      });
+    }
+  }
+
+  function liveTick() {
+    if (!state.live || !state.weather || document.hidden) return;
+
+    const s = state.weather.series;
+    const jitter = (amp) => (Math.random() - 0.5) * amp;
+    const last = (arr) => arr[arr.length - 1];
+
+    // Temperature
+    s.temperature.shift();
+    s.temperature.push(parseFloat(clamp(last(s.temperature) + jitter(1.6), -45, 55).toFixed(1)));
+
+    // Humidity
+    s.humidity.shift();
+    s.humidity.push(Math.round(clamp(last(s.humidity) + jitter(5), 5, 100)));
+
+    // Wind speed
+    s.windSpeed.shift();
+    s.windSpeed.push(parseFloat(clamp(last(s.windSpeed) + jitter(1.8), 0, 45).toFixed(1)));
+
+    // Wind direction
+    s.windDir.shift();
+    s.windDir.push(Math.round((last(s.windDir) + jitter(28) + 360) % 360));
+
+    // Pressure
+    s.pressure.shift();
+    s.pressure.push(Math.round(clamp(last(s.pressure) + jitter(1.4), 950, 1060)));
+
+    // Precipitation
+    s.precipitation.shift();
+    s.precipitation.push(parseFloat((Math.random() < 0.18 ? Math.random() * 6 : 0).toFixed(1)));
+
+    // Mirror newest sample into "current conditions"
+    const c = state.weather.current;
+    c.temp = last(s.temperature);
+    c.humidity = last(s.humidity);
+    c.windSpeed = last(s.windSpeed);
+    c.windDir = last(s.windDir);
+    c.pressure = last(s.pressure);
+    c.precipitation = last(s.precipitation);
+
+    refreshDynamicColors();
+
+    // Animate every visible chart
+    Object.values(state.charts).forEach(chart => {
+      try {
+        const canvas = chart.canvas;
+        if (canvas && canvas.getClientRects().length > 0) chart.update();
+      } catch (e) {}
+    });
+
+    // Keep the overview numbers in sync
+    if (state.view === 'overview') {
+      renderWeatherHero('#weatherHero', '#weatherDetails');
+      renderWeatherKpis(true);
+    }
+  }
+
+  function startLive() {
+    state.live = true;
+    document.body.classList.remove('live-paused');
+    updateLivePill();
+    if (liveTimer) clearInterval(liveTimer);
+    liveTimer = setInterval(liveTick, LIVE_INTERVAL);
+  }
+
+  function stopLive() {
+    state.live = false;
+    document.body.classList.add('live-paused');
+    updateLivePill();
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+  }
+
+  function updateLivePill() {
+    const pill = $('#livePill');
+    if (!pill) return;
+    pill.classList.toggle('off', !state.live);
+    pill.setAttribute('aria-pressed', String(state.live));
+    const label = pill.querySelector('span:last-child');
+    if (label) label.textContent = state.live ? 'LIVE FEED' : 'PAUSED';
+    pill.title = state.live ? 'Pause live stream' : 'Resume live stream';
+  }
+
+  /* ============================================================
      INIT
      ============================================================ */
   function init() {
     state.weather = generateWeather(state.range);
     state.activities = seedActivities();
     updateActivityBadge();
+    initPanelControls();
     renderAll();
+    startLive();
   }
 
   function boot() {
@@ -2482,6 +2714,20 @@
   }
   if (document.readyState === 'complete') boot();
   else window.addEventListener('load', boot);
+
+  // Live pill toggle
+  const livePill = $('#livePill');
+  if (livePill) {
+    livePill.addEventListener('click', () => {
+      if (state.live) {
+        stopLive();
+        toast('Live stream paused', 'info');
+      } else {
+        startLive();
+        toast('Live stream resumed');
+      }
+    });
+  }
 
 })();
 </script>
