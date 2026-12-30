@@ -2133,84 +2133,6 @@
     .gaia-panel { bottom: 64px; max-height: 74vh; }
     .gaia-orb { bottom: 10px; width: 46px; height: 46px; font-size: 16px; }
   }
-
-  /* ═══════════════ CUSTOM VIRTUAL KEYBOARD ═══════════════ */
-
-  .virtual-keyboard {
-    position: fixed;
-    left: 50%;
-    bottom: 0;
-    transform: translateX(-50%) translateY(100%);
-    width: min(520px, 100vw);
-    background: rgba(0, 10, 4, .98);
-    border: 1px solid rgba(0, 255, 65, .45);
-    border-bottom: none;
-    box-shadow: 0 -4px 30px rgba(0, 0, 0, .7);
-    z-index: 700;
-    transition: transform .18s ease;
-    display: flex;
-    flex-direction: column;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  .virtual-keyboard.open {
-    transform: translateX(-50%) translateY(0);
-  }
-  .vk-row {
-    display: flex;
-    gap: 4px;
-    padding: 4px 6px;
-  }
-  .vk-row:last-child {
-    padding-bottom: 6px;
-  }
-  .vk-key {
-    flex: 1;
-    min-width: 0;
-    height: 42px;
-    display: grid;
-    place-items: center;
-    font-family: var(--font-hud);
-    font-size: 13px;
-    color: var(--acc);
-    background: rgba(0, 255, 65, .08);
-    border: 1px solid rgba(0, 255, 65, .25);
-    border-radius: 3px;
-    cursor: pointer;
-    transition: background .12s ease, border-color .12s ease;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .vk-key:active,
-  .vk-key.pressed {
-    background: rgba(0, 255, 65, .28);
-    border-color: var(--acc);
-  }
-  .vk-key.wide-2 { flex: 2; }
-  .vk-key.wide-3 { flex: 3; }
-  .vk-key.wide-5 { flex: 5; }
-  .vk-key.special {
-    color: var(--amber);
-    border-color: rgba(255, 204, 0, .35);
-    font-size: 11px;
-    letter-spacing: .1em;
-  }
-  .vk-key.special:active,
-  .vk-key.special.pressed {
-    background: rgba(255, 204, 0, .22);
-    border-color: var(--amber);
-  }
-  .vk-key.enter {
-    color: var(--green);
-    border-color: rgba(125, 255, 168, .4);
-    font-size: 11px;
-  }
-  .vk-key.enter:active,
-  .vk-key.enter.pressed {
-    background: rgba(125, 255, 168, .22);
-    border-color: var(--green);
-  }
-
 </style>
 </head>
 <body>
@@ -2280,7 +2202,6 @@
           id="authInput"
           type="text"
           inputmode="none"
-          virtualkeyboardpolicy="manual"
           maxlength="4"
           readonly
           tabindex="-1"
@@ -2363,9 +2284,7 @@
 
         <div class="search-container">
           <div class="search-box">
-            <input type="text" id="searchInput" placeholder="SEARCH PLACE / CITY / LANDMARK..."
-                   inputmode="none" virtualkeyboardpolicy="manual" readonly
-                   autocomplete="off" spellcheck="false" />
+            <input type="text" id="searchInput" placeholder="SEARCH PLACE / CITY / LANDMARK..." autocomplete="off" />
             <button id="searchBtn" aria-label="Search">⌕</button>
           </div>
         </div>
@@ -2518,20 +2437,9 @@
   </div>
 
   <form class="gaia-input-row" id="gaiaForm">
-    <input id="gaiaInput" type="text" placeholder="ASK GAIA OR SAY 'HEY GAIA'..."
-           inputmode="none" virtualkeyboardpolicy="manual" readonly
-           autocomplete="off" spellcheck="false">
+    <input id="gaiaInput" type="text" placeholder="ASK GAIA OR SAY 'HEY GAIA'..." autocomplete="off" spellcheck="false">
     <button type="submit" aria-label="Send">➤</button>
   </form>
-</div>
-
-<!-- ══════════ VIRTUAL KEYBOARD ══════════ -->
-<div class="virtual-keyboard" id="virtualKeyboard" aria-hidden="true">
-  <div class="vk-row" data-row="1"></div>
-  <div class="vk-row" data-row="2"></div>
-  <div class="vk-row" data-row="3"></div>
-  <div class="vk-row" data-row="4"></div>
-  <div class="vk-row" data-row="5"></div>
 </div>
 
 <!-- optional config override, read at module load -->
@@ -2544,6 +2452,7 @@
 </script>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
 
 <!-- ═══════════════════════════════════════════════════════════════
      Ghost Link — simulated device status
@@ -3475,21 +3384,31 @@
     { name: 'Lagos',          country: 'Nigeria',        lat: 6.5244,   lon: 3.3792 },
     { name: 'Nairobi',        country: 'Kenya',          lat: -1.2921,  lon: 36.8219 },
     { name: 'Johannesburg',   country: 'South Africa',   lat: -26.2041, lon: 28.0473 },
+    { name: 'Cape Town',      country: 'South Africa',   lat: -33.9249, lon: 18.4241 },
     { name: 'Dubai',          country: 'UAE',            lat: 25.2048,  lon: 55.2708 },
+    { name: 'Riyadh',         country: 'Saudi Arabia',   lat: 24.7136,  lon: 46.6753 },
+    { name: 'Tehran',         country: 'Iran',           lat: 35.6892,  lon: 51.3890 },
     { name: 'Mumbai',         country: 'India',          lat: 19.0760,  lon: 72.8777 },
     { name: 'Delhi',          country: 'India',          lat: 28.6139,  lon: 77.2090 },
+    { name: 'Karachi',        country: 'Pakistan',       lat: 24.8607,  lon: 67.0011 },
+    { name: 'Dhaka',          country: 'Bangladesh',     lat: 23.8103,  lon: 90.4125 },
     { name: 'Beijing',        country: 'China',          lat: 39.9042,  lon: 116.4074 },
     { name: 'Shanghai',       country: 'China',          lat: 31.2304,  lon: 121.4737 },
+    { name: 'Hong Kong',      country: 'China',          lat: 22.3193,  lon: 114.1694 },
     { name: 'Tokyo',          country: 'Japan',          lat: 35.6762,  lon: 139.6503 },
     { name: 'Seoul',          country: 'South Korea',    lat: 37.5665,  lon: 126.9780 },
+    { name: 'Bangkok',        country: 'Thailand',       lat: 13.7563,  lon: 100.5018 },
     { name: 'Singapore',      country: 'Singapore',      lat: 1.3521,   lon: 103.8198 },
     { name: 'Jakarta',        country: 'Indonesia',      lat: -6.2088,  lon: 106.8456 },
+    { name: 'Manila',         country: 'Philippines',    lat: 14.5995,  lon: 120.9842 },
+    { name: 'Hanoi',          country: 'Vietnam',        lat: 21.0278,  lon: 105.8342 },
     { name: 'Sydney',         country: 'Australia',      lat: -33.8688, lon: 151.2093 },
     { name: 'Melbourne',      country: 'Australia',      lat: -37.8136, lon: 144.9631 },
     { name: 'Auckland',       country: 'New Zealand',    lat: -36.8485, lon: 174.7633 },
     { name: 'Los Angeles',    country: 'USA',            lat: 34.0522,  lon: -118.2437 },
     { name: 'New York',       country: 'USA',            lat: 40.7128,  lon: -74.0060 },
     { name: 'Chicago',        country: 'USA',            lat: 41.8781,  lon: -87.6298 },
+    { name: 'Anchorage',      country: 'USA',            lat: 61.2181,  lon: -149.9003 },
     { name: 'Toronto',        country: 'Canada',         lat: 43.6532,  lon: -79.3832 },
     { name: 'Vancouver',      country: 'Canada',         lat: 49.2827,  lon: -123.1207 },
     { name: 'Mexico City',    country: 'Mexico',         lat: 19.4326,  lon: -99.1332 },
@@ -3497,499 +3416,1124 @@
     { name: 'Rio de Janeiro', country: 'Brazil',         lat: -22.9068, lon: -43.1729 },
     { name: 'Buenos Aires',   country: 'Argentina',      lat: -34.6037, lon: -58.3816 },
     { name: 'Santiago',       country: 'Chile',          lat: -33.4489, lon: -70.6693 },
-    { name: 'Lima',           country: 'Peru',           lat: -12.0464, lon: -77.0428 }
+    { name: 'Lima',           country: 'Peru',           lat: -12.0464, lon: -77.0428 },
+    { name: 'Bogotá',         country: 'Colombia',       lat: 4.7110,   lon: -74.0721 },
+    { name: 'Reykjavík',      country: 'Iceland',        lat: 64.1466,  lon: -21.9426 },
+    { name: 'Stockholm',      country: 'Sweden',         lat: 59.3293,  lon: 18.0686 },
+    { name: 'Oslo',           country: 'Norway',         lat: 59.9139,  lon: 10.7522 },
+    { name: 'Helsinki',       country: 'Finland',        lat: 60.1699,  lon: 24.9384 },
+    { name: 'Athens',         country: 'Greece',         lat: 37.9838,  lon: 23.7275 },
+    { name: 'Lisbon',         country: 'Portugal',       lat: 38.7223,  lon: -9.1393 },
+    { name: 'Amsterdam',      country: 'Netherlands',    lat: 52.3676,  lon: 4.9041 },
+    { name: 'Zurich',         country: 'Switzerland',    lat: 47.3769,  lon: 8.5417 },
+    { name: 'Vienna',         country: 'Austria',        lat: 48.2082,  lon: 16.3738 },
+    { name: 'Warsaw',         country: 'Poland',         lat: 52.2297,  lon: 21.0122 },
+    { name: 'Prague',         country: 'Czechia',        lat: 50.0755,  lon: 14.4378 },
+    { name: 'Casablanca',     country: 'Morocco',        lat: 33.5731,  lon: -7.5898 }
   ];
 
-  /* ══════════ MAP SETUP (KEYLESS TILE PROVIDERS) ══════════ */
+  /* ══════════════ 1. LEAFLET MAP ══════════════ */
 
-  const map = L.map('map', {
-    center: [20, 0],
-    zoom: 2,
-    zoomControl: true,
-    attributionControl: true
-  });
+  const mapEl = document.getElementById('map');
+  let map = null;
 
-  // Keyless tile layers
-  const tileLayers = {
-    vector: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
-    }),
-    satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-      attribution: 'Tiles &copy; Esri'
-    }),
-    terrain: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-      maxZoom: 17,
-      attribution: 'Map data: &copy; OpenStreetMap contributors, SRTM'
-    })
-  };
-
-  let activeLayer = 'vector';
-  tileLayers.vector.addTo(map);
-
-  function setLayer(name) {
-    if (name === activeLayer) return;
-    if (tileLayers[activeLayer]) map.removeLayer(tileLayers[activeLayer]);
-    if (tileLayers[name]) tileLayers[name].addTo(map);
-    activeLayer = name;
-
-    // Update button active state
-    $$('#layerToggle .lt-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.layer === name);
+  if (mapEl && typeof L !== 'undefined') {
+    map = L.map(mapEl, {
+      center: [25, 10],
+      zoom: 3,
+      minZoom: 2,
+      maxZoom: 18,
+      worldCopyJump: true,
+      zoomControl: true,
+      attributionControl: true
     });
 
-    // Update map mode class for CSS filters
-    const mapEl = $('#map');
-    mapEl.classList.toggle('sat-mode', name === 'satellite');
-    mapEl.classList.toggle('terrain-mode', name === 'terrain');
+    /* ══════════════ VECTOR LAYER (country outlines + country markers) ══════════════ */
 
-    // Update source line
-    const sourceLine = $('#sourceLine');
-    if (sourceLine) {
-      const labels = { vector: 'VECTOR', satellite: 'SATELLITE', terrain: 'TERRAIN' };
-      sourceLine.textContent = labels[name] + ' DATA · COUNTRY MARKERS · SCROLL TO ZOOM';
+    const vectorGroup = L.layerGroup();
+    let vectorBuilt = false;
+
+    const VECTOR_COUNTRIES_URL =
+      'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json';
+
+    // Bounding-box centre of a GeoJSON feature (fast, no extra layers created)
+    function featureCenter(feature) {
+      let minLat = Infinity, maxLat = -Infinity, minLng = Infinity, maxLng = -Infinity;
+
+      (function walk(coords) {
+        if (typeof coords[0] === 'number') {
+          const [lng, lat] = coords;
+          if (lat < minLat) minLat = lat;
+          if (lat > maxLat) maxLat = lat;
+          if (lng < minLng) minLng = lng;
+          if (lng > maxLng) maxLng = lng;
+        } else {
+          coords.forEach(walk);
+        }
+      })(feature.geometry.coordinates);
+
+      if (!isFinite(minLat)) return null;
+      return L.latLng((minLat + maxLat) / 2, (minLng + maxLng) / 2);
     }
-  }
 
-  $$('#layerToggle .lt-btn').forEach(btn => {
-    btn.addEventListener('click', () => setLayer(btn.dataset.layer));
-  });
+    function buildVectorGroup() {
+      if (vectorBuilt) return;
+      vectorBuilt = true;
 
-  // Add country markers
-  WORLD_CITIES.forEach(city => {
-    const icon = L.divIcon({
+      // Country polygons — thin green outlines, dark translucent fill
+      const polygonLayer = L.geoJSON(null, {
+        style: {
+          color: 'rgba(0, 255, 65, 0.38)',
+          weight: 1,
+          fillColor: '#04160c',
+          fillOpacity: 0.72,
+          interactive: false
+        }
+      });
+
+      vectorGroup.addLayer(polygonLayer);
+
+      fetch(VECTOR_COUNTRIES_URL)
+        .then((r) => {
+          if (!r.ok) throw new Error('vector ' + r.status);
+          return r.json();
+        })
+        .then((topo) => {
+          const geo = topojson.feature(topo, topo.objects.countries);
+
+          polygonLayer.addData(geo);
+
+          geo.features.forEach((feature) => {
+            const name = feature.properties && feature.properties.name;
+            if (!name) return;
+
+            const center = featureCenter(feature);
+            if (!center) return;
+
+            const dot = L.marker(center, {
+              icon: L.divIcon({
+                className: '',
+                html: '<div class="country-dot"></div>',
+                iconSize: [6, 6],
+                iconAnchor: [3, 3]
+              }),
+              keyboard: false,
+              interactive: true
+            });
+
+            dot.bindTooltip(name, {
+              className: 'country-tip',
+              direction: 'top',
+              offset: [0, -4],
+              sticky: false
+            });
+
+            vectorGroup.addLayer(dot);
+          });
+        })
+        .catch(() => {
+          // Fallback so the map is never blank if the CDN is unreachable
+          L.tileLayer(
+            'https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png',
+            {
+              maxZoom: 19,
+              subdomains: 'abcd',
+              attribution: '© CARTO'
+            }
+          ).addTo(vectorGroup);
+        });
+    }
+
+    const BASE_LAYERS = {
+      vector: vectorGroup,
+      satellite: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        attribution: 'Imagery &copy; Esri'
+      }),
+      terrain: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        maxZoom: 17,
+        subdomains: 'abc',
+        attribution: '&copy; OpenTopoMap (CC-BY-SA)'
+      })
+    };
+
+    let currentLayerName = 'vector';
+    buildVectorGroup();
+    BASE_LAYERS.vector.addTo(map);
+
+    const SOURCE_TEXT = {
+      vector: 'VECTOR DATA · COUNTRY MARKERS · SCROLL TO ZOOM',
+      satellite: 'SATELLITE IMAGERY · COUNTRY MARKERS · SCROLL TO ZOOM',
+      terrain: 'TERRAIN RELIEF · COUNTRY MARKERS · SCROLL TO ZOOM'
+    };
+
+    const sourceLine = $('#sourceLine');
+
+    function setBaseLayer(name) {
+      if (!BASE_LAYERS[name] || name === currentLayerName) return;
+
+      map.removeLayer(BASE_LAYERS[currentLayerName]);
+      BASE_LAYERS[name].addTo(map);
+      currentLayerName = name;
+
+      mapEl.classList.toggle('sat-mode', name === 'satellite');
+      mapEl.classList.toggle('terrain-mode', name === 'terrain');
+
+      $$('#layerToggle .lt-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.layer === name);
+      });
+
+      if (sourceLine) sourceLine.textContent = SOURCE_TEXT[name];
+    }
+
+    $$('#layerToggle .lt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setBaseLayer(btn.dataset.layer));
+    });
+
+    /* ── city markers ── */
+
+    const dotIcon = L.divIcon({
       className: '',
       html: '<div class="country-dot"></div>',
       iconSize: [6, 6],
       iconAnchor: [3, 3]
     });
-    L.marker([city.lat, city.lon], { icon })
-      .bindTooltip(city.name + ', ' + city.country, {
-        className: 'country-tip',
+
+    const cityLayer = L.layerGroup().addTo(map);
+
+    WORLD_CITIES.forEach((c) => {
+      const m = L.marker([c.lat, c.lon], { icon: dotIcon, keyboard: false });
+      m.bindTooltip(c.name + ' · ' + c.country, {
+        permanent: false,
         direction: 'top',
-        offset: [0, -6]
-      })
-      .addTo(map);
-  });
-
-  // Update coordinate readout on mouse move
-  map.on('mousemove', e => {
-    const coordLine = $('#coordLine');
-    if (coordLine) {
-      const lat = e.latlng.lat.toFixed(3);
-      const lon = e.latlng.lng.toFixed(3);
-      coordLine.textContent = `LAT ${lat}° · LON ${lon}°`;
-    }
-  });
-
-  /* ══════════ SEARCH ══════════ */
-
-  const searchInput   = $('#searchInput');
-  const searchResults = $('#searchResults');
-  const searchBtn     = $('#searchBtn');
-
-  function performSearch(query) {
-    const q = query.trim().toLowerCase();
-    if (!q) {
-      searchResults.classList.remove('active');
-      return;
-    }
-
-    const matches = WORLD_CITIES.filter(c =>
-      c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q)
-    ).slice(0, 8);
-
-    if (!matches.length) {
-      searchResults.innerHTML = '<div class="search-result-item"><span class="sr-sub">No results</span></div>';
-      searchResults.classList.add('active');
-      return;
-    }
-
-    searchResults.innerHTML = matches.map(c => `
-      <div class="search-result-item" data-lat="${c.lat}" data-lon="${c.lon}">
-        <span class="sr-title">${c.name}</span>
-        <span class="sr-sub">${c.country}</span>
-      </div>
-    `).join('');
-
-    searchResults.classList.add('active');
-
-    searchResults.querySelectorAll('.search-result-item').forEach(item => {
-      item.addEventListener('click', () => {
-        const lat = parseFloat(item.dataset.lat);
-        const lon = parseFloat(item.dataset.lon);
-        map.setView([lat, lon], 6);
-        searchResults.classList.remove('active');
-        // Optionally set search input value
-        if (searchInput) searchInput.value = item.querySelector('.sr-title').textContent;
+        offset: [0, -4],
+        className: 'country-tip'
       });
+      m.on('click', () => selectCity(c));
+      m.addTo(cityLayer);
     });
-  }
 
-  searchBtn.addEventListener('click', () => performSearch(searchInput.value));
+    /* ── user marker ── */
 
-  searchInput.addEventListener('input', () => performSearch(searchInput.value));
+    let userLatLng = L.latLng(51.5072, -0.1276);
+    let userMarker = null;
+    let watchId = null;
 
-  // Close search results when clicking outside
-  document.addEventListener('click', e => {
-    if (!e.target.closest('.search-container') && !e.target.closest('.search-results')) {
-      searchResults.classList.remove('active');
-    }
-  });
-
-  /* ══════════ CUSTOM VIRTUAL KEYBOARD ══════════ */
-
-  const vk = $('#virtualKeyboard');
-  if (!vk) return;
-
-  let vkTarget = null; // the input element currently bound to the keyboard
-
-  const VK_LAYOUT = [
-    // Row 1: numbers
-    ['1','2','3','4','5','6','7','8','9','0'],
-    // Row 2: qwerty
-    ['q','w','e','r','t','y','u','i','o','p'],
-    // Row 3: asdf
-    ['a','s','d','f','g','h','j','k','l'],
-    // Row 4: shift, zxcv, backspace
-    ['SHIFT','z','x','c','v','b','n','m','BACKSPACE'],
-    // Row 5: space, enter
-    ['SPACE','ENTER']
-  ];
-
-  let vkShift = false;
-
-  function renderKeyboard() {
-    VK_LAYOUT.forEach((row, rowIndex) => {
-      const rowEl = vk.querySelector(`.vk-row[data-row="${rowIndex + 1}"]`);
-      if (!rowEl) return;
-      rowEl.innerHTML = '';
-
-      row.forEach(key => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'vk-key';
-        btn.dataset.key = key;
-
-        if (key === 'SHIFT') {
-          btn.textContent = '⇧';
-          btn.classList.add('special', 'wide-2');
-        } else if (key === 'BACKSPACE') {
-          btn.textContent = '⌫';
-          btn.classList.add('special', 'wide-2');
-        } else if (key === 'SPACE') {
-          btn.textContent = '⎵';
-          btn.classList.add('wide-5');
-        } else if (key === 'ENTER') {
-          btn.textContent = 'ENTER';
-          btn.classList.add('enter', 'wide-3');
-        } else {
-          btn.textContent = vkShift ? key.toUpperCase() : key;
-        }
-
-        btn.addEventListener('click', () => handleVkKey(key));
-        rowEl.appendChild(btn);
-      });
+    const pulseIcon = L.divIcon({
+      className: '',
+      html: '<div class="live-pulse"></div>',
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
     });
-  }
 
-  function handleVkKey(key) {
-    if (!vkTarget) return;
-
-    if (key === 'SHIFT') {
-      vkShift = !vkShift;
-      renderKeyboard();
-      return;
-    }
-
-    if (key === 'BACKSPACE') {
-      const val = vkTarget.value;
-      vkTarget.value = val.slice(0, -1);
-      vkTarget.dispatchEvent(new Event('input', { bubbles: true }));
-      return;
-    }
-
-    if (key === 'ENTER') {
-      // If the target is inside a form, submit it
-      const form = vkTarget.closest('form');
-      if (form) {
-        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-      }
-      hideKeyboard();
-      return;
-    }
-
-    if (key === 'SPACE') {
-      vkTarget.value += ' ';
-      vkTarget.dispatchEvent(new Event('input', { bubbles: true }));
-      return;
-    }
-
-    // Regular character
-    const char = vkShift ? key.toUpperCase() : key;
-    vkTarget.value += char;
-    vkTarget.dispatchEvent(new Event('input', { bubbles: true }));
-
-    // Auto-unshift after a character (like mobile keyboards)
-    if (vkShift) {
-      vkShift = false;
-      renderKeyboard();
-    }
-  }
-
-  function showKeyboard(targetInput) {
-    vkTarget = targetInput;
-    vk.classList.add('open');
-    vk.setAttribute('aria-hidden', 'false');
-    renderKeyboard();
-    // Prevent default keyboard (already set via attributes, but reinforce)
-    targetInput.setAttribute('inputmode', 'none');
-    targetInput.setAttribute('readonly', '');
-  }
-
-  function hideKeyboard() {
-    vk.classList.remove('open');
-    vk.setAttribute('aria-hidden', 'true');
-    vkTarget = null;
-  }
-
-  // Bind search input
-  if (searchInput) {
-    searchInput.addEventListener('focus', () => showKeyboard(searchInput));
-  }
-
-  // Bind GAIA input
-  const gaiaInput = $('#gaiaInput');
-  if (gaiaInput) {
-    gaiaInput.addEventListener('focus', () => showKeyboard(gaiaInput));
-  }
-
-  // Hide keyboard when clicking outside
-  document.addEventListener('click', e => {
-    if (vk.classList.contains('open') &&
-        !e.target.closest('#virtualKeyboard') &&
-        !e.target.closest('#searchInput') &&
-        !e.target.closest('#gaiaInput')) {
-      hideKeyboard();
-    }
-  });
-
-  // Also hide on blur of the inputs
-  if (searchInput) searchInput.addEventListener('blur', () => {
-    // Delay to allow clicking a key
-    setTimeout(() => {
-      if (!vk.classList.contains('open')) return;
-      if (document.activeElement === searchInput) return;
-      // If focus moved to a VK key, keep keyboard open
-      if (document.activeElement && document.activeElement.classList.contains('vk-key')) return;
-      hideKeyboard();
-    }, 150);
-  });
-
-  if (gaiaInput) gaiaInput.addEventListener('blur', () => {
-    setTimeout(() => {
-      if (!vk.classList.contains('open')) return;
-      if (document.activeElement === gaiaInput) return;
-      if (document.activeElement && document.activeElement.classList.contains('vk-key')) return;
-      hideKeyboard();
-    }, 150);
-  });
-
-  /* ══════════ GAIA ASSISTANT (minimal) ══════════ */
-
-  const gaiaOrb   = $('#gaiaOrb');
-  const gaiaPanel = $('#gaiaPanel');
-  const gaiaLog   = $('#gaiaLog');
-  const gaiaForm  = $('#gaiaForm');
-  const gaiaChips = $('#gaiaChips');
-
-  function addGaiaMessage(text, who) {
-    if (!gaiaLog) return;
-    const msg = document.createElement('div');
-    msg.className = 'gaia-msg' + (who === 'user' ? ' user' : '');
-    msg.textContent = text;
-    gaiaLog.appendChild(msg);
-    gaiaLog.scrollTop = gaiaLog.scrollHeight;
-  }
-
-  if (gaiaOrb) {
-    gaiaOrb.addEventListener('click', () => {
-      gaiaPanel.classList.toggle('open');
-      if (gaiaPanel.classList.contains('open') && gaiaLog.children.length === 0) {
-        addGaiaMessage('GAIA online. Ask me to locate a city, analyse weather, or switch map layer.', 'gaia');
-      }
-    });
-  }
-
-  if (gaiaForm) {
-    gaiaForm.addEventListener('submit', e => {
-      e.preventDefault();
-      const input = gaiaForm.querySelector('input');
-      const text = input.value.trim();
-      if (!text) return;
-      addGaiaMessage(text, 'user');
-      input.value = '';
-      hideKeyboard();
-
-      // Simple keyword handling
-      const lower = text.toLowerCase();
-      if (lower.includes('locate')) {
-        const cityName = lower.replace('locate', '').trim();
-        const city = WORLD_CITIES.find(c => c.name.toLowerCase().includes(cityName));
-        if (city) {
-          map.setView([city.lat, city.lon], 6);
-          addGaiaMessage(`Located ${city.name}, ${city.country}.`, 'gaia');
-        } else {
-          addGaiaMessage('City not found in local index.', 'gaia');
-        }
-      } else if (lower.includes('satellite')) {
-        setLayer('satellite');
-        addGaiaMessage('Switched to satellite layer.', 'gaia');
-      } else if (lower.includes('terrain')) {
-        setLayer('terrain');
-        addGaiaMessage('Switched to terrain layer.', 'gaia');
-      } else if (lower.includes('vector')) {
-        setLayer('vector');
-        addGaiaMessage('Switched to vector layer.', 'gaia');
-      } else if (lower.includes('wind')) {
-        addGaiaMessage('Wind: ' + ($('#wind')?.textContent || '--') + ' m/s.', 'gaia');
-      } else if (lower.includes('temperature') || lower.includes('temp')) {
-        addGaiaMessage('Temperature: ' + ($('#temp')?.textContent || '--') + ' °C.', 'gaia');
-      } else if (lower.includes('status')) {
-        addGaiaMessage('System nominal. Uplink stable. Map layer: ' + activeLayer + '.', 'gaia');
+    function setUserPosition(latlng, recenter) {
+      userLatLng = latlng;
+      if (!userMarker) {
+        userMarker = L.marker(latlng, { icon: pulseIcon, zIndexOffset: 500, interactive: false }).addTo(map);
       } else {
-        addGaiaMessage('I can help with: locate <city>, switch to satellite/terrain/vector, analyse wind/temperature, status report.', 'gaia');
+        userMarker.setLatLng(latlng);
       }
-    });
-  }
+      if (recenter) map.setView(latlng, Math.max(map.getZoom(), 6), { animate: true });
+    }
 
-  if (gaiaChips) {
-    gaiaChips.querySelectorAll('button').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const q = btn.dataset.q;
-        if (gaiaForm) {
-          const input = gaiaForm.querySelector('input');
-          input.value = q;
-          gaiaForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    setUserPosition(userLatLng, false);
+
+    /* ── destination + route ── */
+
+    let destMarker = null;
+    let routeLine = null;
+    let routeActive = false;
+
+    const destIcon = L.divIcon({
+      className: '',
+      html: '<div class="dest-pin"></div>',
+      iconSize: [16, 16],
+      iconAnchor: [8, 16]
+    });
+
+    const routeInfoEl = $('#routeInfo');
+    const riDistEl = $('#riDist');
+    const riDurEl = $('#riDur');
+    const directionsPanel = $('#directionsPanel');
+    const directionsList = $('#directionsList');
+
+    function clearRoute() {
+      if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+      if (destMarker) { map.removeLayer(destMarker); destMarker = null; }
+      routeActive = false;
+      if (routeInfoEl) routeInfoEl.classList.remove('show');
+      if (directionsPanel) directionsPanel.classList.remove('show');
+      if (directionsList) directionsList.innerHTML = '';
+    }
+
+    const riClear = $('#riClear');
+    if (riClear) riClear.addEventListener('click', clearRoute);
+
+    const dirClose = $('#dirClose');
+    if (dirClose) dirClose.addEventListener('click', () => {
+      if (directionsPanel) directionsPanel.classList.remove('show');
+    });
+
+    function formatDistance(meters) {
+      if (meters == null || isNaN(meters)) return '--';
+      if (meters >= 1000) return (meters / 1000).toFixed(1) + ' km';
+      return Math.round(meters) + ' m';
+    }
+
+    function formatDuration(seconds) {
+      if (seconds == null || isNaN(seconds)) return '--';
+      const totalMin = Math.round(seconds / 60);
+      if (totalMin < 60) return totalMin + ' min';
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return h + ' h ' + m + ' min';
+    }
+
+    function stepIcon(step) {
+      const t = step.maneuver && step.maneuver.type;
+      const m = step.maneuver && step.maneuver.modifier;
+
+      if (t === 'depart') return '●';
+      if (t === 'arrive') return '⚑';
+      if (t === 'roundabout' || t === 'rotary') return '↻';
+      if (t === 'merge') return '⤳';
+      if (t === 'fork') return '⑂';
+
+      if (m === 'left' || m === 'sharp left') return '↰';
+      if (m === 'right' || m === 'sharp right') return '↱';
+      if (m === 'slight left') return '↖';
+      if (m === 'slight right') return '↗';
+      if (m === 'uturn') return '↺';
+      return '↑';
+    }
+
+    function renderDirections(steps) {
+      if (!directionsList || !directionsPanel) return;
+      directionsList.innerHTML = '';
+
+      if (!steps || !steps.length) {
+        directionsPanel.classList.remove('show');
+        return;
+      }
+
+      steps.forEach((step) => {
+        const row = document.createElement('div');
+        row.className = 'direction-step';
+
+        const icon = document.createElement('span');
+        icon.className = 'ds-icon';
+        icon.textContent = stepIcon(step);
+
+        const name = document.createElement('span');
+        name.className = 'ds-name';
+        name.textContent = (step.name && step.name.trim())
+          ? step.name
+          : (step.maneuver && step.maneuver.type ? step.maneuver.type : 'Continue');
+
+        const dist = document.createElement('span');
+        dist.className = 'ds-dist';
+        dist.textContent = formatDistance(step.distance);
+
+        row.append(icon, name, dist);
+        directionsList.appendChild(row);
+      });
+
+      directionsPanel.classList.add('show');
+    }
+
+    function haversine(a, b) {
+      const R = 6371000;
+      const toRad = (d) => d * Math.PI / 180;
+      const dLat = toRad(b.lat - a.lat);
+      const dLon = toRad(b.lng - a.lng);
+      const lat1 = toRad(a.lat);
+      const lat2 = toRad(b.lat);
+      const h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1) * Math.cos(lat2) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    async function calculateRoute(destination) {
+      const origin = userLatLng;
+      const destLatLng = L.latLng(destination.lat, destination.lon);
+
+      clearRoute();
+
+      destMarker = L.marker(destLatLng, { icon: destIcon }).addTo(map);
+      destMarker.bindTooltip(destination.name, {
+        direction: 'top',
+        offset: [0, -12],
+        className: 'country-tip'
+      });
+
+      const url = 'https://router.project-osrm.org/route/v1/driving/' +
+        origin.lng.toFixed(5) + ',' + origin.lat.toFixed(5) + ';' +
+        destination.lon.toFixed(5) + ',' + destination.lat.toFixed(5) +
+        '?overview=full&geometries=geojson&steps=true';
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('OSRM ' + res.status);
+        const data = await res.json();
+        const route = data && data.routes && data.routes[0];
+        if (!route) throw new Error('no route');
+
+        const coords = route.geometry.coordinates.map((p) => [p[1], p[0]]);
+        routeLine = L.polyline(coords, {
+          color: '#00ff41',
+          weight: 3,
+          opacity: 0.85,
+          dashArray: null
+        }).addTo(map);
+
+        map.fitBounds(routeLine.getBounds(), { padding: [50, 50] });
+
+        if (riDistEl) riDistEl.textContent = formatDistance(route.distance);
+        if (riDurEl) riDurEl.textContent = formatDuration(route.duration);
+        if (routeInfoEl) routeInfoEl.classList.add('show');
+
+        const steps = (route.legs && route.legs[0] && route.legs[0].steps) || [];
+        renderDirections(steps);
+
+        routeActive = true;
+      } catch (err) {
+        // Graceful fallback: straight-line estimate
+        const d = haversine(origin, destLatLng);
+        routeLine = L.polyline([origin, destLatLng], {
+          color: '#ffcc00',
+          weight: 2,
+          opacity: 0.8,
+          dashArray: '6 8'
+        }).addTo(map);
+
+        map.fitBounds(routeLine.getBounds(), { padding: [50, 50] });
+
+        if (riDistEl) riDistEl.textContent = formatDistance(d) + ' (direct)';
+        if (riDurEl) riDurEl.textContent = '~' + formatDuration(d / 16);
+
+        if (routeInfoEl) routeInfoEl.classList.add('show');
+        if (directionsPanel) directionsPanel.classList.remove('show');
+
+        routeActive = true;
+      }
+    }
+
+    /* ── selecting a city ── */
+
+    let searchMarker = null;
+
+    const searchIcon = L.divIcon({
+      className: '',
+      html: '<div class="waypoint-pin"><span>★</span></div>',
+      iconSize: [18, 18],
+      iconAnchor: [9, 18]
+    });
+
+    function selectCity(city) {
+      if (!city) return;
+
+      const latlng = L.latLng(city.lat, city.lon);
+
+      if (searchMarker) map.removeLayer(searchMarker);
+      searchMarker = L.marker(latlng, { icon: searchIcon, zIndexOffset: 400 }).addTo(map);
+      searchMarker.bindTooltip(city.name, {
+        direction: 'top',
+        offset: [0, -14],
+        className: 'country-tip'
+      });
+
+      map.setView(latlng, 6, { animate: true });
+      calculateRoute(city);
+    }
+
+    /* ── search ── */
+
+    const searchInput = $('#searchInput');
+    const searchBtn = $('#searchBtn');
+    const searchResults = $('#searchResults');
+
+    let searchTimer = null;
+
+    function renderResults(list, query) {
+      if (!searchResults) return;
+
+      if (!list.length) {
+        searchResults.innerHTML =
+          '<div class="search-result-item"><span class="sr-title">NO MATCH</span>' +
+          '<span class="sr-sub">No place found for "' + escapeHtml(query) + '"</span></div>';
+        searchResults.classList.add('active');
+        return;
+      }
+
+      searchResults.innerHTML = list.slice(0, 8).map((c, i) => {
+        const sub = c.country + ' · ' + c.lat.toFixed(2) + '°, ' + c.lon.toFixed(2) + '°';
+        return '<div class="search-result-item" data-idx="' + i + '">' +
+               '<span class="sr-title">' + escapeHtml(c.name) + '</span>' +
+               '<span class="sr-sub">' + escapeHtml(sub) + '</span></div>';
+      }).join('');
+
+      searchResults.classList.add('active');
+
+      $$('.search-result-item', searchResults).forEach((node) => {
+        node.addEventListener('click', () => {
+          const idx = Number(node.dataset.idx);
+          const city = list[idx];
+          searchResults.classList.remove('active');
+          if (searchInput) searchInput.value = city.name;
+          selectCity(city);
+        });
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function runSearch(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        if (searchResults) searchResults.classList.remove('active');
+        return;
+      }
+
+      const local = WORLD_CITIES.filter((c) =>
+        c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q)
+      );
+
+      renderResults(local, query);
+
+      // Optional online geocoder fallback
+      if (!local.length && q.length >= 3) {
+        fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q=' +
+              encodeURIComponent(query), { headers: { 'Accept': 'application/json' } })
+          .then((r) => r.ok ? r.json() : Promise.reject(new Error('geo')))
+          .then((data) => {
+            if (!Array.isArray(data) || !data.length) return;
+            const mapped = data.map((d) => ({
+              name: d.display_name.split(',')[0],
+              country: d.display_name.split(',').slice(-2).join(',').trim(),
+              lat: parseFloat(d.lat),
+              lon: parseFloat(d.lon)
+            }));
+            renderResults(mapped, query);
+          })
+          .catch(() => {});
+      }
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        const v = searchInput.value;
+        searchTimer = setTimeout(() => runSearch(v), 220);
+      });
+
+      searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          clearTimeout(searchTimer);
+          runSearch(searchInput.value);
+        } else if (e.key === 'Escape') {
+          if (searchResults) searchResults.classList.remove('active');
+          searchInput.blur();
         }
       });
-    });
-  }
-
-  /* ══════════ LOCATE / RELOCATE (placeholder) ══════════ */
-
-  const locateBtn   = $('#locateBtn');
-  const relocateBtn = $('#relocateBtn');
-
-  function locateUser() {
-    if (!navigator.geolocation) {
-      addGaiaMessage('Geolocation not supported.', 'gaia');
-      return;
     }
-    navigator.geolocation.getCurrentPosition(
-      pos => {
-        const { latitude, longitude } = pos.coords;
-        map.setView([latitude, longitude], 10);
-        const icon = L.divIcon({
-          className: '',
-          html: '<div class="live-pulse"></div>',
-          iconSize: [18, 18],
-          iconAnchor: [9, 9]
-        });
-        L.marker([latitude, longitude], { icon }).addTo(map);
-      },
-      err => {
-        addGaiaMessage('Geolocation failed: ' + err.message, 'gaia');
+
+    if (searchBtn && searchInput) {
+      searchBtn.addEventListener('click', () => {
+        clearTimeout(searchTimer);
+        runSearch(searchInput.value);
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!searchResults || !searchInput) return;
+      if (searchResults.contains(e.target) || searchInput.contains(e.target) || e.target === searchBtn) return;
+      searchResults.classList.remove('active');
+    });
+
+    /* ── map readout ── */
+
+    const coordLine = $('#coordLine');
+
+    function updateCoord(latlng) {
+      if (!coordLine || !latlng) return;
+      const lat = latlng.lat.toFixed(3).padStart(6, '0');
+      const lon = latlng.lng.toFixed(3).padStart(7, '0');
+      coordLine.textContent = 'LAT ' + lat + '° · LON ' + lon + '°';
+    }
+
+    map.on('mousemove', (e) => updateCoord(e.latlng));
+
+    /* ── geolocation controls ── */
+
+    const locateBtn = $('#locateBtn');
+    const relocateBtn = $('#relocateBtn');
+
+    function handleGeoSuccess(pos, recenter) {
+      const latlng = L.latLng(pos.coords.latitude, pos.coords.longitude);
+      setUserPosition(latlng, recenter);
+    }
+
+    function handleGeoError() {
+      setUserPosition(userLatLng, true);
+    }
+
+    function recenterOnUser() {
+      if (!navigator.geolocation) {
+        setUserPosition(userLatLng, true);
+        return;
       }
-    );
-  }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => handleGeoSuccess(pos, true),
+        () => handleGeoError(),
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+      );
+    }
 
-  if (relocateBtn) relocateBtn.addEventListener('click', locateUser);
-  if (locateBtn) locateBtn.addEventListener('click', locateUser);
+    if (relocateBtn) {
+      relocateBtn.addEventListener('click', () => {
+        relocateBtn.classList.add('spinning');
+        relocateBtn.classList.remove('active');
+        setTimeout(() => {
+          recenterOnUser();
+          relocateBtn.classList.remove('spinning');
+          relocateBtn.classList.add('active');
+          setTimeout(() => relocateBtn.classList.remove('active'), 900);
+        }, 400);
+      });
+    }
 
-  /* ══════════ SONAR (placeholder) ══════════ */
+    if (locateBtn) {
+      locateBtn.addEventListener('click', () => {
+        if (watchId !== null) {
+          navigator.geolocation && navigator.geolocation.clearWatch(watchId);
+          watchId = null;
+          locateBtn.classList.remove('active');
+          locateBtn.title = 'Live tracking (continuous)';
+          return;
+        }
 
-  // Add cardinal letters and ticks
-  const sonarCardinals = $('#sonarCardinals');
-  if (sonarCardinals) {
-    const letters = ['N','E','S','W'];
-    const positions = [
-      { x: 100, y: 25, text: 'N' },
-      { x: 175, y: 100, text: 'E' },
-      { x: 100, y: 178, text: 'S' },
-      { x: 25, y: 100, text: 'W' }
-    ];
-    positions.forEach(p => {
-      const text = document.createElementNS(NS, 'text');
-      text.setAttribute('x', p.x);
-      text.setAttribute('y', p.y);
-      text.setAttribute('class', 'sonar-cardinal' + (p.text === 'N' ? ' n' : ''));
-      text.textContent = p.text;
-      sonarCardinals.appendChild(text);
+        if (!navigator.geolocation) {
+          setUserPosition(userLatLng, true);
+          return;
+        }
+
+        locateBtn.classList.add('active');
+        locateBtn.title = 'Stop live tracking';
+
+        watchId = navigator.geolocation.watchPosition(
+          (pos) => handleGeoSuccess(pos, false),
+          () => {},
+          { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+        );
+      });
+    }
+
+    window.addEventListener('orbital:boot-finished', () => {
+      setTimeout(() => map.invalidateSize(), 120);
     });
   }
 
-  // Simple needle rotation based on mouse direction (optional)
-  const sonarNeedle = $('#sonarNeedle');
-  const headingVal  = $('#headingVal');
-  if (sonarNeedle) {
-    // Random initial heading
+  /* ══════════════ 2. SONAR LOCATOR ══════════════ */
+
+  (function initSonar() {
+    const ticksG = document.getElementById('sonarTicks');
+    const cardG = document.getElementById('sonarCardinals');
+    const blipG = document.getElementById('sonarBlips');
+    const needle = document.getElementById('sonarNeedle');
+    const headingVal = document.getElementById('headingVal');
+
+    if (!ticksG || !needle) return;
+
+    // tick marks
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 72; i++) {
+      const angle = (i * 5) * Math.PI / 180;
+      const major = i % 6 === 0;
+      const r1 = major ? 84 : 87.5;
+      const r2 = 90;
+
+      const x1 = 100 + Math.sin(angle) * r1;
+      const y1 = 100 - Math.cos(angle) * r1;
+      const x2 = 100 + Math.sin(angle) * r2;
+      const y2 = 100 - Math.cos(angle) * r2;
+
+      const line = document.createElementNS(NS, 'line');
+      line.setAttribute('x1', x1.toFixed(2));
+      line.setAttribute('y1', y1.toFixed(2));
+      line.setAttribute('x2', x2.toFixed(2));
+      line.setAttribute('y2', y2.toFixed(2));
+      line.setAttribute('class', major ? 'sonar-tick-major' : 'sonar-tick');
+      frag.appendChild(line);
+    }
+    ticksG.appendChild(frag);
+
+    // cardinals
+    if (cardG) {
+      const cFrag = document.createDocumentFragment();
+      const cards = [
+        { t: 'N', x: 100, y: 30, cls: 'sonar-cardinal n' },
+        { t: 'E', x: 174, y: 104, cls: 'sonar-cardinal' },
+        { t: 'S', x: 100, y: 178, cls: 'sonar-cardinal' },
+        { t: 'W', x: 26, y: 104, cls: 'sonar-cardinal' }
+      ];
+      cards.forEach((c) => {
+        const t = document.createElementNS(NS, 'text');
+        t.setAttribute('x', c.x);
+        t.setAttribute('y', c.y);
+        t.setAttribute('class', c.cls);
+        t.textContent = c.t;
+        cFrag.appendChild(t);
+      });
+      cardG.appendChild(cFrag);
+    }
+
+    // blips
+    if (blipG) {
+      const bFrag = document.createDocumentFragment();
+      for (let i = 0; i < 7; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const rad = 22 + Math.random() * 58;
+        const cx = 100 + Math.cos(ang) * rad;
+        const cy = 100 + Math.sin(ang) * rad;
+
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', cx.toFixed(1));
+        c.setAttribute('cy', cy.toFixed(1));
+        c.setAttribute('r', (1.4 + Math.random() * 1.6).toFixed(1));
+        c.setAttribute('class', 'sonar-blip');
+        c.style.animationDelay = (Math.random() * 2.5).toFixed(2) + 's';
+        bFrag.appendChild(c);
+      }
+      blipG.appendChild(bFrag);
+    }
+
+    // heading simulation
     let heading = 0;
+    let target = 25;
+
+    function setTarget() {
+      target = (heading + (Math.random() * 120 - 60) + 360) % 360;
+    }
+    setTarget();
+    setInterval(setTarget, 4200);
+
+    let lastPaint = 0;
+
+    function loop(ts) {
+      if (ts - lastPaint > 50) {
+        lastPaint = ts;
+
+        let delta = target - heading;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+
+        heading = (heading + delta * 0.06 + 360) % 360;
+
+        needle.style.transform = 'rotate(' + heading.toFixed(2) + 'deg)';
+        if (headingVal) {
+          headingVal.textContent = String(Math.round(heading)).padStart(3, '0') + '°';
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  })();
+
+  /* ══════════════ 3. ENVIRONMENT STATS ══════════════ */
+
+  (function initEnvironment() {
+    const tempEl = document.getElementById('temp');
+    const windEl = document.getElementById('wind');
+    const humEl = document.getElementById('hum');
+    const presEl = document.getElementById('pres');
+
+    const tempBar = document.getElementById('tempBar');
+    const windBar = document.getElementById('windBar');
+    const humBar = document.getElementById('humBar');
+    const presBar = document.getElementById('presBar');
+    const windArrow = document.getElementById('windArrow');
+    const envMeta = document.getElementById('envMeta');
+
+    if (!tempEl) return;
+
+    const env = {
+      temp: 21.4,
+      wind: 12.6,
+      hum: 48,
+      pres: 1013,
+      windDir: 90
+    };
+
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+    function render() {
+      tempEl.textContent = env.temp.toFixed(1);
+      windEl.textContent = env.wind.toFixed(1);
+      humEl.textContent = Math.round(env.hum);
+      presEl.textContent = Math.round(env.pres);
+
+      if (tempBar) tempBar.style.width = clamp(((env.temp + 10) / 50) * 100, 4, 100).toFixed(1) + '%';
+      if (windBar) windBar.style.width = clamp((env.wind / 40) * 100, 4, 100).toFixed(1) + '%';
+      if (humBar)  humBar.style.width  = clamp(env.hum, 4, 100).toFixed(1) + '%';
+      if (presBar) presBar.style.width = clamp(((env.pres - 980) / 60) * 100, 4, 100).toFixed(1) + '%';
+
+      if (windArrow) windArrow.style.transform = 'rotate(' + env.windDir.toFixed(0) + 'deg)';
+      if (envMeta) envMeta.textContent = 'LIVE';
+    }
+
+    function step() {
+      env.temp = clamp(env.temp + (Math.random() - 0.5) * 0.6, 5, 38);
+      env.wind = clamp(env.wind + (Math.random() - 0.5) * 1.4, 0.2, 35);
+      env.hum  = clamp(env.hum  + (Math.random() - 0.5) * 4, 10, 98);
+      env.pres = clamp(env.pres + (Math.random() - 0.5) * 1.2, 985, 1035);
+      env.windDir = (env.windDir + (Math.random() - 0.5) * 30 + 360) % 360;
+      render();
+    }
+
+    render();
+    setInterval(step, 3200);
+  })();
+
+  /* ══════════════ 4. RADIO FREQUENCY READOUT ══════════════ */
+
+  (function initRadio() {
+    const box = document.getElementById('radioFreq');
+    const tx = document.getElementById('rfTx');
+    const valueEl = document.getElementById('rfValue');
+    const path = document.getElementById('rfWavePath');
+
+    if (!box || !valueEl || !path) return;
+
+    let active = false;
+    let freq = 142.850;
+    let phase = 0;
+
+    function randomFreq() {
+      return 118 + Math.random() * 260;
+    }
+
+    function applyActive(on) {
+      active = on;
+      box.classList.toggle('active', on);
+      if (tx) tx.textContent = on ? 'TRANSMITTING' : 'STANDBY';
+    }
+
+    applyActive(false);
+
     setInterval(() => {
-      heading = (heading + 1) % 360;
-      sonarNeedle.style.transform = `rotate(${heading}deg)`;
-      if (headingVal) headingVal.textContent = String(heading).padStart(3, '0') + '°';
-    }, 1000);
-  }
+      applyActive(!active);
+      if (active) {
+        freq = randomFreq();
+        valueEl.textContent = freq.toFixed(3);
+      }
+    }, 7000);
 
-  /* ══════════ ENVIRONMENT STATS (simulated) ══════════ */
+    let last = 0;
 
-  const tempEl  = $('#temp');
-  const windEl  = $('#wind');
-  const humEl   = $('#hum');
-  const presEl  = $('#pres');
+    function tick(ts) {
+      if (ts - last > 33) {
+        last = ts;
+        phase += active ? 0.22 : 0.06;
 
-  if (tempEl) {
-    setInterval(() => {
-      const t = (18 + Math.random() * 8).toFixed(1);
-      tempEl.textContent = t;
-      const bar = $('#tempBar');
-      if (bar) bar.style.width = Math.min(100, (t / 40) * 100) + '%';
-    }, 5000);
-  }
+        const amp = active ? 6.5 : 1.4;
+        const freqWave = active ? 5 : 2;
 
-  if (windEl) {
-    setInterval(() => {
-      const w = (5 + Math.random() * 20).toFixed(1);
-      windEl.textContent = w;
-      const bar = $('#windBar');
-      if (bar) bar.style.width = Math.min(100, (w / 30) * 100) + '%';
-    }, 5000);
-  }
+        const pts = [];
+        for (let x = 0; x <= 100; x += 2) {
+          const y = 10 + Math.sin((x / 100) * Math.PI * freqWave + phase) * amp;
+          pts.push((x === 0 ? 'M' : 'L') + ' ' + x + ' ' + y.toFixed(2));
+        }
+        path.setAttribute('d', pts.join(' '));
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  })();
 
-  if (humEl) {
-    setInterval(() => {
-      const h = Math.round(30 + Math.random() * 60);
-      humEl.textContent = h;
-      const bar = $('#humBar');
-      if (bar) bar.style.width = h + '%';
-    }, 5000);
-  }
+  /* ══════════════ 5. GAIA — AI ASSISTANT ══════════════ */
 
-  if (presEl) {
-    setInterval(() => {
-      const p = Math.round(1000 + Math.random() * 30);
-      presEl.textContent = p;
-      const bar = $('#presBar');
-      if (bar) bar.style.width = ((p - 980) / 60 * 100) + '%';
-    }, 5000);
-  }
+  (function initGaia() {
+    const orb = document.getElementById('gaiaOrb');
+    const panel = document.getElementById('gaiaPanel');
+    const log = document.getElementById('gaiaLog');
+    const form = document.getElementById('gaiaForm');
+    const input = document.getElementById('gaiaInput');
+    const chips = document.getElementById('gaiaChips');
+    const micBtn = document.getElementById('gaiaMic');
+    const closeBtn = document.getElementById('gaiaClose');
+    const stateEl = document.getElementById('gaiaState');
 
-  /* ══════════ BOOT FINISH → MAP RESIZE ══════════ */
+    if (!orb || !panel || !log || !form || !input) return;
 
-  window.addEventListener('orbital:boot-finished', () => {
-    setTimeout(() => map.invalidateSize(), 300);
-  });
+    let opened = false;
+    let listening = false;
+    let recognition = null;
+
+    function openPanel() {
+      opened = true;
+      panel.classList.add('open');
+      orb.setAttribute('aria-label', 'Close GAIA assistant');
+      setTimeout(() => { try { input.focus(); } catch (e) {} }, 220);
+    }
+
+    function closePanel() {
+      opened = false;
+      panel.classList.remove('open');
+      orb.setAttribute('aria-label', 'Open GAIA assistant');
+    }
+
+    function togglePanel() {
+      if (opened) closePanel(); else openPanel();
+    }
+
+    orb.addEventListener('click', togglePanel);
+    if (closeBtn) closeBtn.addEventListener('click', closePanel);
+
+    function addMessage(text, cls) {
+      const div = document.createElement('div');
+      div.className = 'gaia-msg' + (cls ? ' ' + cls : '');
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+    addMessage('GAIA ONLINE. HOW CAN I ASSIST, COMMANDER?', 'dim');
+
+    function findCity(q) {
+      const s = q.trim().toLowerCase();
+      if (!s) return null;
+      return WORLD_CITIES.find((c) => c.name.toLowerCase() === s) ||
+             WORLD_CITIES.find((c) => c.name.toLowerCase().startsWith(s)) ||
+             WORLD_CITIES.find((c) => c.name.toLowerCase().includes(s)) ||
+             WORLD_CITIES.find((c) => c.country.toLowerCase().includes(s)) ||
+             null;
+    }
+
+    function reply(text) {
+      addMessage(text);
+      if (stateEl) stateEl.textContent = 'STANDBY';
+    }
+
+    function handleCommand(raw) {
+      const text = raw.trim();
+      if (!text) return;
+
+      addMessage(text, 'user');
+
+      const q = text.toLowerCase();
+
+      /* locate */
+      const locateMatch = q.match(/^(?:locate|find|go to|show(?: me)?|navigate to|fly to)\s+(.+)$/);
+      if (locateMatch) {
+        const city = findCity(locateMatch[1]);
+        if (city && typeof map !== 'undefined' && map) {
+          reply('LOCATING ' + city.name.toUpperCase() + ', ' + city.country.toUpperCase() + '.');
+          const latlng = L.latLng(city.lat, city.lon);
+          map.setView(latlng, 6, { animate: true });
+          setTimeout(() => {
+            if (typeof selectCity === 'function') selectCity(city);
+          }, 300);
+        } else {
+          reply('LOCATION NOT FOUND IN DATABASE: "' + locateMatch[1].toUpperCase() + '".');
+        }
+        return;
+      }
+
+      /* layers */
+      if (/(satellite|sat view|imagery)/.test(q)) {
+        const btn = document.querySelector('#layerToggle .lt-btn[data-layer="satellite"]');
+        if (btn) btn.click();
+        reply('SATELLITE LAYER ENGAGED.');
+        return;
+      }
+      if (/(terrain|topo)/.test(q)) {
+        const btn = document.querySelector('#layerToggle .lt-btn[data-layer="terrain"]');
+        if (btn) btn.click();
+        reply('TERRAIN RELIEF LAYER ENGAGED.');
+        return;
+      }
+      if (/(vector|default map)/.test(q)) {
+        const btn = document.querySelector('#layerToggle .lt-btn[data-layer="vector"]');
+        if (btn) btn.click();
+        reply('VECTOR LAYER ENGAGED.');
+        return;
+      }
+
+      /* wind */
+      if (/\bwind\b/.test(q)) {
+        const w = document.getElementById('wind');
+        reply('WIND ANALYSIS: ' + (w ? w.textContent : '--') +
+              ' m/s. Atmospheric flow stable across sector 7G.');
+        return;
+      }
+
+      /* temperature */
+      if (/(temp|temperature|heat|cold)/.test(q)) {
+        const t = document.getElementById('temp');
+        reply('TEMPERATURE ANALYSIS: ' + (t ? t.textContent : '--') +
+              ' °C. Thermal profile nominal.');
+        return;
+      }
+
+      /* humidity */
+      if (/humid/.test(q)) {
+        const h = document.getElementById('hum');
+        reply('HUMIDITY: ' + (h ? h.textContent : '--') + ' %.');
+        return;
+      }
+
+      /* pressure */
+      if (/press/.test(q)) {
+        const p = document.getElementById('pres');
+        reply('BAROMETRIC PRESSURE: ' + (p ? p.textContent : '--') + ' hPa.');
+        return;
+      }
+
+      /* status report */
+      if (/(status|report|systems?)/.test(q)) {
+        const batt = window.GhostLinkDeviceStatus && document.querySelector('.gl-batt-pct');
+        const battTxt = batt ? batt.textContent : '--';
+        reply('STATUS REPORT — UPLINK: STABLE · BATTERY: ' + battTxt +
+              ' · SECTOR 7G: NOMINAL · GAIA CORE: ONLINE.');
+        return;
+      }
+
+      /* zoom */
+      const zoomMatch = q.match(/zoom\s*(in|out)/);
+      if (zoomMatch && typeof map !== 'undefined' && map) {
+        if (zoomMatch[1] === 'in') map.zoomIn(); else map.zoomOut();
+        reply('ZOOM ' + zoomMatch[1].toUpperCase() + ' APPLIED.');
+        return;
+      }
+
+      /* clear route */
+      if (/(clear route|cancel route|stop navigation)/.test(q)) {
+        const clearBtn = document.getElementById('riClear');
+        if (clearBtn) clearBtn.click();
+        reply('ROUTE CLEARED.');
+        return;
+      }
+
+      /* help */
+      if (/(help|commands?|what can you do)/.test(q)) {
+        reply('COMMANDS: "locate <place>", "analyse the wind", "analyse the temperature", ' +
+              '"status report", "switch to satellite", "zoom in/out", "clear route".');
+        return;
+      }
+
+      /* greetings */
+      if (/^(hi|hey|hello|gaia)\b/.test(q)) {
+        reply('GAIA READY. AWAITING INSTRUCTION.');
+        return;
+      }
+
+      reply('UNRECOGNISED COMMAND. SAY "HELP" FOR AVAILABLE INSTRUCTIONS.');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = input.value;
+      input.value = '';
+      handleCommand(v);
+    });
+
+    if (chips) {
+      chips.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-q]');
+        if (!btn) return;
+        handleCommand(btn.dataset.q);
+      });
+    }
+
+    /* ── speech recognition ── */
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function setListening(on) {
+      listening = on;
+      orb.classList.toggle('listening', on);
+      if (micBtn) micBtn.classList.toggle('on', on);
+      if (stateEl) stateEl.textContent = on ? 'LISTENING…' : 'STANDBY';
+    }
+
+    if (SR) {
+      recognition = new SR();
+      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.lang = 'en-US';
+
+      recognition.onresult = (event) => {
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const result = event.results[i];
+          if (!result.isFinal) continue;
+
+          let transcript = result[0].transcript.trim();
+          const lower = transcript.toLowerCase();
+
+          if (lower.startsWith('hey gaia')) {
+            transcript = transcript.slice(8).trim();
+            openPanel();
+            if (!transcript) {
+              reply('YES, COMMANDER?');
+              return;
+            }
+          }
+
+          if (transcript) handleCommand(transcript);
+        }
+      };
+
+      recognition.onerror = () => {
+        setListening(false);
+      };
+
+      recognition.onend = () => {
+        if (listening) {
+          try { recognition.start(); } catch (e) {}
+        } else {
+          setListening(false);
+        }
+      };
+    }
+
+    if (micBtn) {
+      micBtn.addEventListener('click', () => {
+        if (!recognition) {
+          addMessage('VOICE INPUT UNAVAILABLE IN THIS BROWSER.', 'dim');
+          return;
+        }
+
+        if (listening) {
+          setListening(false);
+          try { recognition.stop(); } catch (e) {}
+        } else {
+          setListening(true);
+          try {
+            recognition.start();
+          } catch (e) {
+            setListening(false);
+          }
+        }
+      });
+    }
+
+    /* ── orb long-press / quick voice ── */
+
+    orb.addEventListener('dblclick', () => {
+      if (micBtn) micBtn.click();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && opened) closePanel();
+    });
+  })();
 
 })();
 </script>
